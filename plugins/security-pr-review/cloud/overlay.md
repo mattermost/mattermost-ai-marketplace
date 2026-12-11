@@ -66,9 +66,9 @@ Shape (schema_version 1; unknown fields are rejected):
     {
       "severity": "medium" or "high" or "critical",
       "verification": "CONFIRMED_BY_TEST" or "INCONCLUSIVE" or "TEST_NOT_FEASIBLE",
-      "description": "<what the finding is: your Explanation, at most 400 characters, links do not count>",
-      "impact": "<your Maximum impact, at most 200 characters, links do not count>",
-      "mitigation": "<suggested mitigation, at most 300 characters, links do not count>",
+      "description": "<what the finding is: your Explanation, at most 400 characters, links do not count; markdown, see Formatting>",
+      "impact": "<your Maximum impact, at most 200 characters, links do not count; markdown, see Formatting>",
+      "mitigation": "<suggested mitigation, at most 300 characters, links do not count; markdown, see Formatting>",
       "code_links": [ { "path": "server/channels/app/x.go", "start_line": 10, "end_line": 14 } ],
       "test_ref": "<repo-relative test file>::<test name> (required when verification is CONFIRMED_BY_TEST)",
       "confidence_note": "<only for INCONCLUSIVE or TEST_NOT_FEASIBLE with not high confidence: the doubt, in plain simple language, at most 300 characters>",
@@ -81,4 +81,10 @@ Shape (schema_version 1; unknown fields are rejected):
   "notes": "<optional, up to 500 characters>"
 }
 
-Rules: report only the findings the procedure tells you to report (Medium or higher that survived Steps 3 and 4). Any link written inside the text fields must be pinned to the reviewed SHA: `https://github.com/mattermost/mattermost/blob/{{HEAD_SHA}}/<path>#L<start>-L<end>`; do not write other full URLs in those fields. `code_links` has one entry for every relevant line of code. Use 0 for cost and token counts you do not know: the pipeline replaces them. A failed review has no findings: if you cannot complete the review, return status `failed` with the reason in `notes`. An empty `findings` list is a valid result.
+Formatting of `description`, `impact` and `mitigation`: they are shown to people as Markdown in a chat message, so write them like the description of a vulnerability ticket, easy to scan.
+- Put every function, method, type, field, route and file name in backticks.
+- Link the code inline, where you name it: `[`FunctionName`](https://github.com/mattermost/mattermost/blob/{{HEAD_SHA}}/<path>#L<start>-L<end>)`, with the exact lines that show the behavior. Link each place once, at its first mention. Do not add a separate list of links: the `code_links` entries are shown nowhere else, so every one must appear as an inline link in one of the three fields.
+- When the text names several paths, cases or steps, use a short bullet list (one `- ` per line, blank line before the list) instead of a long sentence. Use **bold** only for the one key term of a sentence. No headings, tables, code blocks or HTML.
+- Keep the plain, short wording and the character limits above (links do not count).
+
+Rules: report only the findings the procedure tells you to report (Medium or higher that survived Steps 3 and 4). Any link written inside the text fields must be pinned to the reviewed SHA: `https://github.com/mattermost/mattermost/blob/{{HEAD_SHA}}/<path>#L<start>-L<end>`; do not write other full URLs in those fields. `code_links` has one entry for every relevant line of code, and each of those entries is also linked inline (see Formatting). Use 0 for cost and token counts you do not know: the pipeline replaces them. A failed review has no findings: if you cannot complete the review, return status `failed` with the reason in `notes`. An empty `findings` list is a valid result.
